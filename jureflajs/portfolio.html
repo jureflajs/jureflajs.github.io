@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Your Name – Video Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #e9edf1;
+    --surface: #ffffff;
+    --ink: #14213d;
+    --muted: #5b6785;
+    --accent: #2f4bff;
+    --line: #cfd6e2;
+    --display: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+    --body: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+  /* ---------- Password gate ---------- */
+  #gate { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+  #gate form { width: min(420px, 100%); }
+  #gate h1 { font-family: var(--display); font-weight: 800; font-size: clamp(2.4rem, 8vw, 3.6rem); line-height: 1; letter-spacing: -0.03em; margin-bottom: 14px; }
+  #gate p { color: var(--muted); margin-bottom: 26px; }
+  .field { display: flex; gap: 10px; }
+  .field input { flex: 1; min-width: 0; font: inherit; padding: 14px 16px; border: 2px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); }
+  .field input:focus { border-color: var(--accent); outline: none; }
+  .field button { font: inherit; font-weight: 600; padding: 14px 22px; border: 0; border-radius: 12px; background: var(--ink); color: #fff; cursor: pointer; transition: background .15s; }
+  .field button:hover { background: var(--accent); }
+  #error { color: #c0262d; font-size: .95rem; margin-top: 12px; min-height: 1.5em; }
+  #gate.shake .field { animation: shake .35s; }
+  @keyframes shake { 20%,60% { transform: translateX(-7px); } 40%,80% { transform: translateX(7px); } }
+
+  /* ---------- Portfolio ---------- */
+  #site { display: none; }
+  #site.on { display: block; }
+  .wrap { width: min(1120px, 100% - 48px); margin-inline: auto; }
+
+  header.hero { padding: clamp(56px, 10vw, 120px) 0 clamp(36px, 6vw, 64px); }
+  header.hero h1 { font-family: var(--display); font-weight: 800; font-size: clamp(3rem, 11vw, 8rem); line-height: .92; letter-spacing: -0.04em; max-width: 12ch; }
+  header.hero p { margin-top: 28px; max-width: 52ch; font-size: 1.15rem; color: var(--muted); }
+  header.hero .contact { margin-top: 24px; display: flex; gap: 22px; flex-wrap: wrap; }
+  header.hero a { color: var(--accent); font-weight: 600; text-decoration: none; border-bottom: 2px solid currentColor; }
+
+  section { padding: clamp(32px, 6vw, 64px) 0; }
+  section h2 { font-family: var(--display); font-weight: 700; font-size: clamp(1.6rem, 4vw, 2.2rem); letter-spacing: -0.02em; }
+  section .sub { color: var(--muted); margin: 6px 0 28px; }
+
+  /* Vertical short-form: one scrolling row */
+  .shorts { display: flex; gap: 20px; overflow-x: auto; padding: 4px 24px 22px; margin-inline: -24px; scroll-snap-type: x mandatory; scrollbar-width: thin; }
+  .short { flex: 0 0 min(260px, 66vw); scroll-snap-align: start; }
+  .short .frame { aspect-ratio: 9 / 16; }
+
+  /* Long-form: large 16:9 players */
+  .longs { display: grid; gap: 56px; }
+  .long { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+  .long:nth-child(even) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); }
+  .long:nth-child(even) .frame { order: 2; }
+  .long .frame { aspect-ratio: 16 / 9; }
+  @media (max-width: 800px) { .long, .long:nth-child(even) { grid-template-columns: 1fr; gap: 16px; } .long:nth-child(even) .frame { order: 0; } }
+
+  .frame { position: relative; background: #0d1426; border-radius: 18px; overflow: hidden; box-shadow: 0 18px 40px -22px rgba(20,33,61,.55); }
+  .frame video, .frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; background: #0d1426; }
+  .long .frame video { object-fit: contain; }
+  .missing { position: absolute; inset: 0; display: none; place-items: center; text-align: center; padding: 20px; color: #aeb8d4; font-size: .9rem; }
+  .frame.broken .missing { display: grid; }
+  .frame.broken video { display: none; }
+
+  .meta h3 { font-family: var(--display); font-weight: 700; font-size: 1.25rem; letter-spacing: -0.01em; margin-top: 14px; }
+  .long .meta h3 { margin-top: 0; font-size: 1.7rem; line-height: 1.1; }
+  .meta p { color: var(--muted); font-size: .98rem; margin-top: 6px; }
+
+  .note { margin-top: 24px; padding: 22px 26px; border-left: 4px solid var(--accent); background: var(--surface); border-radius: 0 14px 14px 0; max-width: 70ch; color: var(--muted); }
+  .note strong { color: var(--ink); font-family: var(--display); font-size: 1.1rem; display: block; margin-bottom: 4px; }
+  footer { padding: 56px 0 72px; color: var(--muted); font-size: .95rem; border-top: 1px solid var(--line); margin-top: 40px; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+
+<!-- Password screen -->
+<main id="gate">
+  <form id="gateForm" autocomplete="off">
+    <h1>Video portfolio</h1>
+    <p>Please enter the password from my application to view my work.</p>
+    <div class="field">
+      <input id="pw" type="password" placeholder="Password" aria-label="Password" autofocus>
+      <button type="submit">Enter</button>
+    </div>
+    <div id="error" role="alert"></div>
+  </form>
+</main>
+
+<!-- Portfolio -->
+<div id="site">
+  <div class="wrap">
+    <header class="hero">
+      <h1 id="name"></h1>
+      <p id="intro"></p>
+      <div class="contact" id="contact"></div>
+    </header>
+
+    <section id="shortSection">
+      <h2>Short form</h2>
+      <p class="sub">Vertical videos made for phones.</p>
+      <div class="shorts" id="shorts"></div>
+    </section>
+
+    <section id="longSection">
+      <h2>Long form</h2>
+      <p class="sub">Longer pieces, start to finish.</p>
+      <div class="longs" id="longs"></div>
+    </section>
+
+    <aside class="note" id="note"></aside>
+
+    <footer id="foot"></footer>
+  </div>
+</div>
+
+<script>
+/* =====================================================
+   EDIT THIS SECTION – everything you need to change
+   ===================================================== */
+const PASSWORDS = ["streetwear", "streatwear"];   // accepted passwords (capitals don't matter)
+
+const PROFILE = {
+  name: "Your Name",
+  intro: "Video editor and storyteller. A selection of my short-form and long-form work, put together for this application.",
+  note: "Most of my work is far too playful for a serious job portfolio, so this is a small, more professional selection. I’m happy to show more if you’re curious.",   // set to "" to hide
+  email: "you@example.com",               // set to "" to hide
+  links: [                                // add or remove links freely
+    { label: "Instagram", url: "https://instagram.com/yourhandle" },
+    { label: "LinkedIn",  url: "https://linkedin.com/in/yourname" }
+  ]
+};
+
+/* Put video files in the "videos" folder of your repo.
+   type: "short" = vertical (9:16), "long" = widescreen (16:9)
+   file: the file name inside /videos
+   (Optional) youtube: an unlisted YouTube video ID – use this instead of "file" for very large videos */
+const VIDEOS = [
+  { type: "short", title: "Short title one",   desc: "One line about what you did on this video.", file: "short-1.mp4" },
+  { type: "short", title: "Short title two",   desc: "One line about what you did on this video.", file: "short-2.mp4" },
+  { type: "short", title: "Short title three", desc: "One line about what you did on this video.", file: "short-3.mp4" },
+  { type: "long",  title: "Long video title",  desc: "A few words on the project, your role, and the tools you used.", file: "long-1.mp4" },
+  { type: "long",  title: "Another long video", desc: "A few words on the project, your role, and the tools you used.", file: "long-2.mp4" }
+];
+/* ===================================================== */
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+
+function card(v) {
+  const player = v.youtube
+    ? `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.youtube)}" title="${esc(v.title)}" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>`
+    : `<video controls playsinline preload="metadata" src="videos/${encodeURIComponent(v.file)}#t=0.1"></video>
+       <div class="missing">Video not found.<br>Add “${esc(v.file)}” to the videos folder.</div>`;
+  const el = document.createElement("article");
+  el.className = v.type === "short" ? "short" : "long";
+  el.innerHTML = `<div class="frame">${player}</div>
+    <div class="meta"><h3>${esc(v.title)}</h3><p>${esc(v.desc || "")}</p></div>`;
+  const vid = el.querySelector("video");
+  if (vid) vid.addEventListener("error", () => el.querySelector(".frame").classList.add("broken"), { once: true });
+  // Only one video plays at a time
+  if (vid) vid.addEventListener("play", () => document.querySelectorAll("video").forEach(o => { if (o !== vid) o.pause(); }));
+  return el;
+}
+
+function build() {
+  document.title = PROFILE.name + " – Video Portfolio";
+  $("name").textContent = PROFILE.name;
+  $("intro").textContent = PROFILE.intro;
+  const links = [];
+  if (PROFILE.email) links.push(`<a href="mailto:${esc(PROFILE.email)}">${esc(PROFILE.email)}</a>`);
+  PROFILE.links.forEach(l => links.push(`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`));
+  $("contact").innerHTML = links.join("");
+  if (PROFILE.note) $("note").innerHTML = "<strong>A quick note</strong>" + esc(PROFILE.note); else $("note").remove();
+  $("foot").textContent = "© " + new Date().getFullYear() + " " + PROFILE.name;
+
+  const shorts = VIDEOS.filter(v => v.type === "short");
+  const longs  = VIDEOS.filter(v => v.type === "long");
+  shorts.forEach(v => $("shorts").appendChild(card(v)));
+  longs.forEach(v => $("longs").appendChild(card(v)));
+  if (!shorts.length) $("shortSection").remove();
+  if (!longs.length)  $("longSection").remove();
+}
+
+function unlock() {
+  $("gate").style.display = "none";
+  $("site").classList.add("on");
+  build();
+  window.scrollTo(0, 0);
+}
+
+$("gateForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (PASSWORDS.includes($("pw").value.trim().toLowerCase())) {
+    try { sessionStorage.setItem("unlocked", "1"); } catch (_) {}
+    unlock();
+  } else {
+    $("error").textContent = "That password isn’t right. Please try again.";
+    $("gate").classList.remove("shake"); void $("gate").offsetWidth; $("gate").classList.add("shake");
+    $("pw").select();
+  }
+});
+
+try { if (sessionStorage.getItem("unlocked") === "1") unlock(); } catch (_) {}
+</script>
+</body>
+</html>

@@ -186,8 +186,8 @@ function build() {
   const longs  = VIDEOS.filter(v => v.type === "long");
   shorts.forEach(v => $("shorts").appendChild(card(v)));
   longs.forEach(v => $("longs").appendChild(card(v)));
-  if (!shorts.length) $("shortSection").remove();
-  if (!longs.length)  $("longSection").remove();
+  if (!shorts.length) $("shortSection")?.remove();
+  if (!longs.length)  $("longSection")?.remove();
 }
 
 function unlock() {
